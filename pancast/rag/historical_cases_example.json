@@ -1,0 +1,25 @@
+[
+  {
+    "id": "SYNTHETIC_EXAMPLE_001",
+    "case_id": "EXAMPLE_CASE_001",
+    "description_text": "Synthetic template example demonstrating expected JSON schema; institutional clinical reports are omitted for patient privacy.",
+    "diagnosis_text": "Synthetic PDAC staging exemplar.",
+    "tags": [
+      "synthetic_schema_example"
+    ],
+    "location_code": "head",
+    "density_type": "hypodense",
+    "enhancement_type": "hypoenhancing",
+    "artery_involved": true,
+    "vein_involved": false,
+    "has_liver_met": false,
+    "has_ln": false,
+    "has_ascites": false,
+    "has_adrenal_related_finding": false,
+    "quality_level": "high",
+    "quality_reasons": [
+      "schema_example"
+    ],
+    "source_row": 0
+  }
+]

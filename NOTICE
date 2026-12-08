@@ -1,0 +1,19 @@
+PANCAST (PANcreatic CAncer Structured Triage)
+Copyright (c) 2026 IMIT-PMCL, Department of Radiology, Ruijin Hospital, Shanghai Jiao Tong University School of Medicine.
+
+1. ACADEMIC NON-COMMERCIAL RESEARCH USE ONLY:
+   This repository is released under the PolyForm Noncommercial License 1.0.0.
+   Any commercial use, clinical deployment without regulatory clearance, or
+   for-profit integration requires separate written permission from the authors.
+
+2. NOT A MEDICAL DEVICE / NO AUTONOMOUS CLINICAL DIAGNOSIS:
+   PANCAST is a clinician-supervised research workflow evaluated under
+   retrospective and prospective institutional research protocols. All outputs
+   require radiologist verification and multidisciplinary tumor board (MDT)
+   oversight and are not cleared as Software as a Medical Device (SaMD).
+
+3. PRIVACY & THIRD-PARTY COMPONENTS:
+   Patient DICOM images, institutional radiology reports, and institutional
+   retrieval case banks have been excluded from this repository. Users must
+   comply with the respective upstream licenses of third-party dependencies
+   (TotalSegmentator, nnU-Net v2, and Qwen2.5-VL-7B-Instruct).

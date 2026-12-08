@@ -1,0 +1,505 @@
+{
+  "version": "2026-03-26-public-guideline-derived-v1",
+  "scope": "PDAC_CT_diagnosis_opinion_generation",
+  "notes": [
+    "Derived from publicly accessible guideline-aligned sources and radiology consensus/reviews, not a verbatim NCCN professional guideline extract.",
+    "Use for diagnosis-opinion generation and wording control, not as a substitute for MDT judgment."
+  ],
+  "source_index": {
+    "SRC_ESMO_2023": {
+      "title": "ESMO Clinical Practice Guideline for pancreatic cancer",
+      "type": "guideline-aligned",
+      "focus": [
+        "staging",
+        "resectability categories",
+        "MDT workflow"
+      ]
+    },
+    "SRC_PDAC_UPDATE_2024": {
+      "title": "Imaging of pancreatic ductal adenocarcinoma – An update for all stages of patient management (2024)",
+      "type": "review",
+      "focus": [
+        "CT/MRI roles",
+        "vessel interface terminology",
+        "structured reporting"
+      ]
+    },
+    "SRC_PDAC_STAGING_2020": {
+      "title": "Imaging diagnosis and staging of pancreatic ductal adenocarcinoma (2020 review)",
+      "type": "review",
+      "focus": [
+        "abutment/encasement",
+        "borderline vs unresectable vascular criteria"
+      ]
+    },
+    "SRC_SAR_APA_TEMPLATE_2014": {
+      "title": "SAR/APA PDAC radiology reporting template consensus",
+      "type": "consensus template",
+      "focus": [
+        "structured reporting fields",
+        "arterial/venous interface reporting"
+      ]
+    }
+  },
+  "rules": [
+    {
+      "id": "rule_001",
+      "topic": "PDAC典型CT表现",
+      "category": "diagnostic_pattern",
+      "keywords": [
+        "低密度",
+        "低强化",
+        "乏血供",
+        "渐进性强化",
+        "实性占位",
+        "胰腺占位"
+      ],
+      "trigger_patterns": [
+        "胰腺实性占位",
+        "低密度或密度低",
+        "相对胰腺实质低强化/乏血供/不均匀渐进性强化"
+      ],
+      "guidance": "当存在上述组合时，影像学首先考虑胰腺导管腺癌。",
+      "wording": "首先考虑胰腺导管腺癌",
+      "priority": 1,
+      "source_ids": [
+        "SRC_PDAC_UPDATE_2024"
+      ]
+    },
+    {
+      "id": "rule_002",
+      "topic": "胰管或胆管扩张的支持性价值",
+      "category": "diagnostic_pattern",
+      "keywords": [
+        "主胰管扩张",
+        "胆总管扩张",
+        "双管征",
+        "上游萎缩"
+      ],
+      "trigger_patterns": [
+        "主胰管扩张",
+        "胆总管扩张",
+        "双管征",
+        "病灶远端胰腺萎缩"
+      ],
+      "guidance": "这些属于支持PDAC的间接征象，可增强恶性倾向表达，但单独不足以替代主病变判断。",
+      "wording": "结合胰管/胆管改变，恶性可能大",
+      "priority": 2,
+      "source_ids": [
+        "SRC_PDAC_UPDATE_2024"
+      ]
+    },
+    {
+      "id": "rule_003",
+      "topic": "CT是首选分期影像",
+      "category": "modality_role",
+      "keywords": [
+        "增强CT",
+        "分期",
+        "首选"
+      ],
+      "trigger_patterns": [
+        "需要解释当前CT征象在分期中的意义"
+      ],
+      "guidance": "增强CT是PDAC诊断与分期首选影像；MRI更适合补充肝转移评估或CT等密度病灶。",
+      "wording": "必要时建议结合MRI进一步评估",
+      "priority": 5,
+      "source_ids": [
+        "SRC_PDAC_UPDATE_2024"
+      ]
+    },
+    {
+      "id": "rule_004",
+      "topic": "血管界面术语：abutment/encasement",
+      "category": "vascular_terminology",
+      "keywords": [
+        "接触角",
+        "≤180°",
+        ">180°",
+        "abutment",
+        "encasement"
+      ],
+      "trigger_patterns": [
+        "存在肿瘤-血管接触角信息",
+        "需要将接触程度转成标准术语"
+      ],
+      "guidance": "≤180°周向接触可视作abutting/接触；>180°周向接触可视作encasement/包绕。",
+      "wording": {
+        "lte_180": "与{vessel}接触",
+        "gt_180": "包绕{vessel}"
+      },
+      "priority": 1,
+      "source_ids": [
+        "SRC_PDAC_UPDATE_2024",
+        "SRC_PDAC_STAGING_2020"
+      ]
+    },
+    {
+      "id": "rule_005",
+      "topic": "不要把邻近/粘连自动升级为侵犯",
+      "category": "wording_constraint",
+      "keywords": [
+        "邻近",
+        "粘连",
+        "关系密切",
+        "相邻"
+      ],
+      "trigger_patterns": [
+        "描述仅出现邻近/粘连/关系密切",
+        "没有明确累及/侵犯证据"
+      ],
+      "guidance": "若仅见邻近、粘连或关系密切，不应直接写侵犯或浸润。",
+      "wording": {
+        "allowed": [
+          "邻近",
+          "关系密切",
+          "与…分界欠清"
+        ],
+        "forbidden_upgrade": [
+          "侵犯",
+          "浸润"
+        ]
+      },
+      "priority": 1,
+      "source_ids": [
+        "SRC_PDAC_UPDATE_2024",
+        "SRC_SAR_APA_TEMPLATE_2014"
+      ]
+    },
+    {
+      "id": "rule_006",
+      "topic": "胰尾病灶合并脾动脉和脾静脉异常时的归纳",
+      "category": "vascular_summary",
+      "keywords": [
+        "胰尾",
+        "脾动脉",
+        "脾静脉",
+        "脾血管"
+      ],
+      "trigger_patterns": [
+        "病灶位于胰尾/胰体尾",
+        "脾动脉接触/受累/包绕",
+        "脾静脉接触/狭窄/闭塞/受累"
+      ],
+      "guidance": "诊断意见中可归纳为脾血管受累。",
+      "wording": "累及脾血管",
+      "priority": 1,
+      "source_ids": [
+        "SRC_PDAC_UPDATE_2024",
+        "SRC_SAR_APA_TEMPLATE_2014"
+      ]
+    },
+    {
+      "id": "rule_007",
+      "topic": "静脉形态异常提示侵袭风险增加",
+      "category": "vascular_summary",
+      "keywords": [
+        "狭窄",
+        "闭塞",
+        "轮廓不规则",
+        "teardrop sign",
+        "门静脉",
+        "肠系膜上静脉"
+      ],
+      "trigger_patterns": [
+        "门静脉/肠系膜上静脉出现狭窄、闭塞或轮廓不规则"
+      ],
+      "guidance": "静脉轮廓不规则、狭窄或闭塞较单纯接触更支持静脉侵袭，应在意见中突出。",
+      "wording": "伴{vessel}狭窄/闭塞，提示静脉受累",
+      "priority": 1,
+      "source_ids": [
+        "SRC_PDAC_STAGING_2020",
+        "SRC_SAR_APA_TEMPLATE_2014"
+      ]
+    },
+    {
+      "id": "rule_008",
+      "topic": "可切除：动脉无接触，门静脉/SMV无接触或<180°且无轮廓异常",
+      "category": "resectability",
+      "keywords": [
+        "resectable",
+        "无动脉接触",
+        "PV",
+        "SMV",
+        "<180°",
+        "无轮廓不规则"
+      ],
+      "trigger_patterns": [
+        "SMA/CA/CHA无肿瘤接触",
+        "PV/SMV无接触或<180°接触且无轮廓不规则"
+      ],
+      "guidance": "满足上述条件时影像上偏向可切除。",
+      "wording": "影像学未见明确不可切除性血管受累征象",
+      "priority": 3,
+      "source_ids": [
+        "SRC_ESMO_2023",
+        "SRC_PDAC_STAGING_2020"
+      ]
+    },
+    {
+      "id": "rule_009",
+      "topic": "边界可切除：SMA或腹腔干≤180°接触",
+      "category": "resectability",
+      "keywords": [
+        "borderline",
+        "SMA",
+        "腹腔干",
+        "≤180°"
+      ],
+      "trigger_patterns": [
+        "SMA接触≤180°",
+        "腹腔干接触≤180°"
+      ],
+      "guidance": "该类动脉有限接触通常归入边界可切除，而非直接不可切除。",
+      "wording": "存在边界可切除相关动脉受累征象",
+      "priority": 2,
+      "source_ids": [
+        "SRC_ESMO_2023",
+        "SRC_PDAC_STAGING_2020"
+      ]
+    },
+    {
+      "id": "rule_010",
+      "topic": "边界可切除：CHA接触但未延及腹腔干或肝动脉分叉",
+      "category": "resectability",
+      "keywords": [
+        "CHA",
+        "肝总动脉",
+        "边界可切除"
+      ],
+      "trigger_patterns": [
+        "肿瘤接触CHA",
+        "未延及腹腔干",
+        "未累及肝动脉分叉"
+      ],
+      "guidance": "该情形通常可归入边界可切除。",
+      "wording": "肝总动脉受累征象，倾向边界可切除范围",
+      "priority": 2,
+      "source_ids": [
+        "SRC_PDAC_STAGING_2020"
+      ]
+    },
+    {
+      "id": "rule_011",
+      "topic": "边界可切除：PV/SMV >180°接触或短段重建可能狭窄/闭塞",
+      "category": "resectability",
+      "keywords": [
+        "PV",
+        "SMV",
+        ">180°",
+        "短段闭塞",
+        "可重建"
+      ],
+      "trigger_patterns": [
+        "PV/SMV接触>180°",
+        "或短段狭窄/闭塞但技术上可重建"
+      ],
+      "guidance": "可重建的门静脉-肠系膜上静脉受累通常归入边界可切除。",
+      "wording": "存在边界可切除相关门静脉系统受累征象",
+      "priority": 2,
+      "source_ids": [
+        "SRC_ESMO_2023",
+        "SRC_PDAC_STAGING_2020"
+      ]
+    },
+    {
+      "id": "rule_012",
+      "topic": "局部进展/不可切除：SMA或腹腔干>180°包绕",
+      "category": "resectability",
+      "keywords": [
+        "unresectable",
+        "SMA",
+        "腹腔干",
+        ">180°",
+        "包绕"
+      ],
+      "trigger_patterns": [
+        "SMA接触>180°",
+        "腹腔干接触>180°"
+      ],
+      "guidance": "SMA或腹腔干>180°包绕通常提示局部进展/不可切除。",
+      "wording": "存在不可切除相关主要动脉包绕征象",
+      "priority": 1,
+      "source_ids": [
+        "SRC_ESMO_2023",
+        "SRC_PDAC_STAGING_2020"
+      ]
+    },
+    {
+      "id": "rule_013",
+      "topic": "局部进展/不可切除：主动脉接触",
+      "category": "resectability",
+      "keywords": [
+        "主动脉",
+        "aorta",
+        "不可切除"
+      ],
+      "trigger_patterns": [
+        "肿瘤接触主动脉"
+      ],
+      "guidance": "主动脉接触通常提示不可切除。",
+      "wording": "存在不可切除相关主动脉受累征象",
+      "priority": 1,
+      "source_ids": [
+        "SRC_PDAC_STAGING_2020"
+      ]
+    },
+    {
+      "id": "rule_014",
+      "topic": "远处转移或非区域淋巴结提示转移性疾病",
+      "category": "metastatic_pattern",
+      "keywords": [
+        "肝转移",
+        "腹膜",
+        "肺转移",
+        "非区域淋巴结",
+        "远处转移"
+      ],
+      "trigger_patterns": [
+        "明确肝转移/腹膜种植/肺转移",
+        "非区域淋巴结转移"
+      ],
+      "guidance": "远处转移或非区域淋巴结转移应优先在意见中提示转移性疾病。",
+      "wording": "伴远处转移征象",
+      "priority": 1,
+      "source_ids": [
+        "SRC_ESMO_2023",
+        "SRC_PDAC_STAGING_2020"
+      ]
+    },
+    {
+      "id": "rule_015",
+      "topic": "淋巴结分期影像学表现有限，措辞需谨慎",
+      "category": "wording_constraint",
+      "keywords": [
+        "淋巴结",
+        "影像表现有限",
+        "谨慎措辞"
+      ],
+      "trigger_patterns": [
+        "仅见淋巴结肿大",
+        "缺乏明确远处转移证据"
+      ],
+      "guidance": "CT对淋巴结分期准确性有限；若仅凭肿大，应避免过度确定地写“淋巴结转移”，可用“多发肿大淋巴结显示”。",
+      "wording": {
+        "preferred": "多发肿大淋巴结显示",
+        "avoid_when_unsupported": "明确淋巴结转移"
+      },
+      "priority": 1,
+      "source_ids": [
+        "SRC_PDAC_UPDATE_2024"
+      ]
+    },
+    {
+      "id": "rule_016",
+      "topic": "结构化报告至少应覆盖病灶位置、大小、强化、血管界面和转移征象",
+      "category": "reporting_template",
+      "keywords": [
+        "结构化报告",
+        "位置",
+        "大小",
+        "强化",
+        "血管",
+        "转移"
+      ],
+      "trigger_patterns": [
+        "生成报告模板或检查字段完整性"
+      ],
+      "guidance": "结构化报告应至少覆盖病灶位置/大小/强化、主要动脉和静脉界面、静脉狭窄闭塞、邻近器官关系及转移征象。",
+      "wording": "字段完整后再生成诊断意见",
+      "priority": 1,
+      "source_ids": [
+        "SRC_SAR_APA_TEMPLATE_2014",
+        "SRC_PDAC_UPDATE_2024"
+      ]
+    },
+    {
+      "id": "rule_017",
+      "topic": "意见中优先写主病变判断，再写血管和伴随征象",
+      "category": "wording_constraint",
+      "keywords": [
+        "语序",
+        "主病变",
+        "血管受累",
+        "伴随征象"
+      ],
+      "trigger_patterns": [
+        "生成诊断意见正文"
+      ],
+      "guidance": "诊断意见通常先写主病变性质，再写血管受累，随后写转移/邻近器官等伴随征象。",
+      "wording": "胰尾部恶性占位，首先考虑胰腺导管腺癌；累及脾血管。",
+      "priority": 1,
+      "source_ids": [
+        "SRC_SAR_APA_TEMPLATE_2014"
+      ]
+    },
+    {
+      "id": "rule_018",
+      "topic": "MRI对肝转移补充价值更高",
+      "category": "modality_role",
+      "keywords": [
+        "MRI",
+        "肝转移",
+        "补充评估"
+      ],
+      "trigger_patterns": [
+        "CT对肝内小灶定性不清",
+        "需要进一步判断肝转移"
+      ],
+      "guidance": "MRI在肝转移评估中优于CT，可作为补充检查建议。",
+      "wording": "必要时建议结合MRI进一步评估肝内病灶",
+      "priority": 4,
+      "source_ids": [
+        "SRC_PDAC_UPDATE_2024"
+      ]
+    },
+    {
+      "id": "rule_019",
+      "topic": "MDT是分期和治疗决策的重要环节",
+      "category": "workflow",
+      "keywords": [
+        "MDT",
+        "多学科",
+        "分期",
+        "治疗决策"
+      ],
+      "trigger_patterns": [
+        "需要给出流程性建议"
+      ],
+      "guidance": "影像分期和治疗路径应结合多学科讨论，不宜仅凭单次影像报告做完整治疗结论。",
+      "wording": "建议结合临床并经多学科讨论综合评估",
+      "priority": 5,
+      "source_ids": [
+        "SRC_ESMO_2023",
+        "SRC_PDAC_UPDATE_2024"
+      ]
+    },
+    {
+      "id": "rule_020",
+      "topic": "当信息不足时使用审慎措辞",
+      "category": "wording_constraint",
+      "keywords": [
+        "考虑",
+        "提示",
+        "倾向",
+        "首先考虑"
+      ],
+      "trigger_patterns": [
+        "缺乏病理证实",
+        "影像依据支持但并非绝对特异"
+      ],
+      "guidance": "医学影像报告中，若无病理或直接证据，应优先使用‘首先考虑/考虑/提示/倾向’等审慎措辞。",
+      "wording": [
+        "首先考虑",
+        "考虑",
+        "提示",
+        "倾向"
+      ],
+      "priority": 1,
+      "source_ids": [
+        "SRC_ESMO_2023",
+        "SRC_PDAC_UPDATE_2024"
+      ]
+    }
+  ]
+}

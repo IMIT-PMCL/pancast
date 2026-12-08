@@ -1,0 +1,40 @@
+# clinicalAI/pancreas — DOMAIN CONSTANTS (authoritative record).
+# These clinical parameters are currently CONSTANTS in the frozen code (report_pipeline/
+# dicom_preprocess.py, totalsegmentator_runner.py, vessel_seg.py). They are stable and NOT expected
+# to vary per-deployment, so for the one-time freeze they stay in code; this file is the documented
+# source of truth. To change one, edit the noted file in the frozen code and bump VERSION.
+
+dicom_to_nifti:                      # report_pipeline/dicom_preprocess.py (SimpleITK, NOT dcm2niix)
+  tool: SimpleITK.ImageSeriesReader
+  arterial_series_numbers: [302, 303]   # A_SERIES_NUMBERS  (L11)
+  venous_series_numbers:   [402, 403]   # V_SERIES_NUMBERS  (L12)
+  thin_slice_max_mm: 5.0                # THIN_SLICE_MAX_MM (L13)
+  exclude_keywords: [MIP, MINIP, VR, VRT, 3D, SCOUT, TOPO, LOCALIZER, LOC, COR, CORONAL,
+                     SAG, SAGITTAL, 冠状, 矢状, 重建, RECON, CURVED, CPR]   # (L15-20)
+  force_target_orientation: false       # FORCE_TARGET_ORIENTATION (L22) — off by default
+  target_orientation: RPS               # only applied if force=true
+  outputs_per_case: [Image_A.nii.gz, Image_V.nii.gz]
+  llm_series_selection_variant: dicom_llm_preprocess.py   # optional LLM ensemble picks A/V
+
+segmentation:
+  organ_tool: TotalSegmentator          # totalsegmentator_runner.py
+  target_rois: [pancreas, liver, gallbladder, stomach, duodenum, spleen, aorta,
+                inferior_vena_cava, portal_vein_and_splenic_vein, kidney_left, kidney_right,
+                vertebrae_L1, vertebrae_L2, vertebrae_L3]     # TARGET_ROIS (L9)
+  vessel_tumor_tool: nnUNet             # vessel_seg.py — DEFAULT_MODEL "3d_fullres" (L54)
+  interactive_tool: nnInteractive
+  note: >
+    The 2.5D Swin-FPN segmenter under (experimental segmentation excluded) is NOT wired into this pipeline
+    (report path uses nnUNet + TotalSegmentator). Freeze retains it as experimental only.
+
+extra_pancreatic:                       # extra_pancreatic_predictor.py (env-overridable)
+  vlm: Qwen2.5-VL-7B-Instruct + LoRA
+  default_threshold: 0.5                # DEFAULT_THRESHOLD (L84)
+  min_positive_votes: 2                 # MIN_POSITIVE_VOTES
+  task_multi_conf: 0.60
+  task_hard_conf: 0.85
+  refiner: On-premises OpenAI-compatible LLM (Kimi-K2.6)
+
+report:
+  method: hybrid (rule-computed structured findings from masks + LLM diagnosis/impression)
+  knowledge_base: [rag/guideline_rules.json, rag/historical_cases_example.json]  # ship as data
