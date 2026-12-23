@@ -1,10 +1,10 @@
-# clinicalAI/pancreas — DOMAIN CONSTANTS (authoritative record).
-# These clinical parameters are currently CONSTANTS in the frozen code (report_pipeline/
+# PANCAST — DOMAIN CONSTANTS (authoritative record).
+# These clinical parameters are currently CONSTANTS in the frozen code (pancast/
 # dicom_preprocess.py, totalsegmentator_runner.py, vessel_seg.py). They are stable and NOT expected
 # to vary per-deployment, so for the one-time freeze they stay in code; this file is the documented
 # source of truth. To change one, edit the noted file in the frozen code and bump VERSION.
 
-dicom_to_nifti:                      # report_pipeline/dicom_preprocess.py (SimpleITK, NOT dcm2niix)
+dicom_to_nifti:                      # pancast/dicom_preprocess.py (SimpleITK, NOT dcm2niix)
   tool: SimpleITK.ImageSeriesReader
   arterial_series_numbers: [302, 303]   # A_SERIES_NUMBERS  (L11)
   venous_series_numbers:   [402, 403]   # V_SERIES_NUMBERS  (L12)

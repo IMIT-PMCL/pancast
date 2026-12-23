@@ -12,7 +12,7 @@ REPORT_SCHEMA = {
         "has_tumor_v": None,
         "data_valid": None,
         "warnings": [],
-        # QC safety gate (tumor-seg recall is imperfect; see 2026-09-27 audit):
+        # QC safety gate (tumor segmentation recall is imperfect):
         "review_required": None,   # True when the case must be seen by a radiologist
         "review_reason": None,
         "qc_flags": []

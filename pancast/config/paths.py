@@ -18,7 +18,6 @@ DEBUG_CASE_DIR = _env_path("REPORT_DEBUG_CASE_DIR", BASE_DIR / "Debug")
 
 # 模型目录
 MODEL_DIR = _env_path("REPORT_MODEL_DIR", BASE_DIR / "model")
-MERLIN_FINAL_MODEL_DIR = MODEL_DIR / "Merlin_Model"
 
 # 输出目录：测试时推荐设置 REPORT_OUTPUT_DIR=./data\test_output
 OUTPUT_DIR = _env_path("REPORT_OUTPUT_DIR", BASE_DIR / "output")

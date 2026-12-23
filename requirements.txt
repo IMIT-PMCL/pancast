@@ -1,13 +1,23 @@
-PyYAML==6.0.3
-TotalSegmentator==2.13.0
-matplotlib==3.10.8
-nnunetv2==2.7.0
-openai==2.38.0
-pandas==2.3.2
-pillow==12.0.0
+# Python 3.10 (tested environment). Install PyTorch first for your CUDA version, e.g.:
+#   pip install torch==2.10.0 --index-url https://download.pytorch.org/whl/cu126
+# then: pip install -r requirements.txt
+numpy==2.2.6
+scipy==1.15.3
+SimpleITK==2.5.3
+nibabel==5.3.3
 pydicom==3.0.2
 scikit-image==0.25.2
 scikit-learn==1.7.2
-scipy==1.15.3
-torch==2.10.0+cu126
+pandas==2.3.2
+pillow==12.0.0
+matplotlib==3.10.8
+PyYAML==6.0.3
 tqdm==4.67.1
+openai==2.38.0
+TotalSegmentator==2.13.0
+nnunetv2==2.7.0
+# Extrapancreatic screening agent (Qwen2.5-VL-7B + LoRA)
+transformers==4.51.3
+peft==0.19.1
+accelerate==1.13.0
+qwen-vl-utils==0.0.14

@@ -2,45 +2,86 @@
 
 **PANCAST** (*PANcreatic CAncer Structured Triage*) is a clinician-supervised multi-agent computational workflow for standardized preoperative CT vascular staging, curved planar vessel visualization, and structured reporting in pancreatic ductal adenocarcinoma (PDAC).
 
-> **Academic & Non-Commercial Research Use Only.** Licensed under the **PolyForm Noncommercial License 1.0.0** ([`LICENSE`](LICENSE)). See [`NOTICE`](NOTICE) for clinical safety boundaries and excluded institutional data.
+> **Academic & Non-Commercial Research Use Only.** Licensed under the **PolyForm Noncommercial License 1.0.0** ([`LICENSE`](LICENSE)). See [`NOTICE`](NOTICE) for clinical safety boundaries and excluded institutional data. PANCAST is not a medical device; all outputs require radiologist verification.
 
 ## Core Architecture
 
-1. **Image-Quality Verification (`dicom_preprocess.py`, `dicom_llm_preprocess.py`):** Verifies canonical orientation and mandatory arterial and portal venous contrast phases.
+1. **Image-Quality Verification (`dicom_preprocess.py`, `dicom_llm_preprocess.py`):** Selects and verifies the arterial and portal venous series and canonical orientation.
 2. **3D Anatomical Segmentation (`totalsegmentator_runner.py`, `vessel_seg.py`):** Combines TotalSegmentator organ/vessel priors with dual-phase nnU-Net v2 tumor and eight-vessel masks.
-3. **Quantitative 3D Vascular Geometry & Visualization (`pancast/features/`, `pancast/rules/`, `pancast/visualization/vessel_cpr.py`):**
-   - Applies a physical **2.0-mm outer-surface tumor–vessel distance threshold** (`vessel_features.py`) across thin perivascular retroperitoneal fat planes.
-   - Measures centerline-orthogonal circumferential contact angles (`0°`, `<=180°`, `>180°`; `vessel_contact_angle.py`), luminal stenosis (`stenosis_features.py`), and hepatic arterial variants (`arterial_variant_features.py`).
-   - Generates stretched longitudinal **curved planar reformation (CPR)** vessel views (`vessel_cpr.py`) for direct radiologist and surgical inspection.
-4. **Rule-Verified Extrapancreatic Screening (`extra_pancreatic_predictor.py`, `pancast/tools/`):** Multi-slice visual screening under deterministic rule filtering, separating indeterminate MRI-recommendation prompts from high-specificity metastasis phrasing.
-5. **Two-Step Verification & Structured Reporting (`pancast/diagnosis/`, `pancast/report/`, `pancast/pipeline/`):** Routes cases into *reportable*, *review required*, or *non-evaluable* (tier-1 mandatory alerts, tier-2 inline highlights, tier-3 passive advisories) and cross-checks narrative text against quantitative 3D tables.
+3. **Quantitative 3D Vascular Geometry & Visualization (`pancast/features/`, `pancast/rules/`, `pancast/visualization/`):**
+   - Physical **2.0-mm outer-surface tumor–vessel distance threshold** (`CONTACT_DIST_MM` in `vessel_features.py` and `vessel_contact_angle.py`). Tumor and vessel masks are mutually exclusive labels, so proximity rather than voxel overlap defines contact.
+   - Centerline-orthogonal circumferential contact angle (`0°`, `≤180°`, `>180°`; `vessel_contact_angle.py`), luminal stenosis (`stenosis_features.py`), and hepatic arterial variants (`arterial_variant_features.py`).
+   - Straightened/stretched **curved planar reformation (CPR)** vessel views auto-navigated to the tumor-contact level (`vessel_cpr.py`, with standalone I/O helpers in `viewer_io.py`).
+4. **Rule-Filtered Extrapancreatic Screening (`extra_pancreatic_predictor.py`, `pancast/tools/`):** Multi-slice screening with a local Qwen2.5-VL-7B + LoRA model under deterministic filtering, separating indeterminate/MRI-recommendation prompts from explicit suspected-metastasis phrasing.
+5. **Two-Step Verification & Structured Reporting:**
+   - *Pre-drafting* (`pancast/report/build_structured_report.py`): cases with a missing or empty tumor mask are routed to `review_required` instead of being reported as negative; feature modules emit explicit "not evaluated" statements when a required phase is missing.
+   - *Post-drafting* (`pancast/qc/run_qc.py`): rule-based checkers cross-check the narrative Findings/Impression against the quantitative structured record (vessels, PV/SMV confluence consistency, arterial variants, ducts, extrapancreatic findings, lesion, description–impression consistency), plus an upstream reliability checker (image quality, contrast phase, segmentation source attribution).
+   - Drafting (`pancast/diagnosis/`, `pancast/rag/`, `pancast/report/`) uses template retrieval plus schema-constrained narrative generation by an on-premises LLM.
+
+## Installation
+
+Tested with Python 3.10 on Linux with CUDA 12.6.
+
+```bash
+pip install torch==2.10.0 --index-url https://download.pytorch.org/whl/cu126   # match your CUDA version
+pip install -r requirements.txt
+cp configs/config.env.example configs/config.env
+# Edit configs/config.env: local model weights, on-premises LLM endpoint, data directories
+set -a && source configs/config.env && set +a
+```
+
+## Usage
+
+Modules use flat imports relative to the `pancast/` source folder, so run the scripts from inside it:
+
+```bash
+cd pancast
+
+# 1) End-to-end: DICOM -> A/V NIfTI -> segmentation -> 3D features -> structured + text report
+python run_dicom_seg_report.py \
+  --case-root ../data/DICOM/EXAMPLE_CASE_001 \
+  --base-dir ../data/derivatives \
+  --output-root ../data/derivatives/reports
+
+#    If arterial/venous NIfTI volumes (Image_A / Image_V) already exist, skip DICOM series selection:
+#    python run_dicom_seg_report.py --skip-dicom-preprocess --patient-id EXAMPLE_CASE_001 [same paths]
+
+# 2) Post-drafting verification (QC) of generated reports (expects structured/ and text/ subfolders)
+python qc/run_qc.py --output_dir ../data/derivatives/reports --qc_dir ../data/derivatives/qc
+```
+
+### Verification outputs and alert tiers
+
+`qc/run_qc.py` writes `qc_results.jsonl` and `qc_summary.csv`. Each flag carries a severity (`minor` / `major` / `critical`), an evidence level, and a suspected error source. The case-level `qc_status` groups alerts by highest severity:
+
+| `qc_status` | Alert tier |
+|---|---|
+| `review_required` (critical flag or manual-review action) | Tier 1 — mandatory review before sign-off |
+| `warning` | Tier 2 — inline highlight |
+| `note` / `pass` | Tier 3 — passive advisory / clean pass |
+
+The verification-module ablations can be run with the same script: `--skip_upstream` (clinical rules only), `--upstream_only` (quality/upstream checks only), and the default (both). `--enable_llm` adds an optional LLM semantic check that is off by default.
+
+## Implementation Notes
+
+- **Series selection:** arterial and venous series are scored with deterministic DICOM-header rules (`rule_score` in `dicom_llm_preprocess.py`), with an optional consensus vote among on-premises LLMs over series-level header metadata (models set with `--models`). This step can be bypassed with `--skip-dicom-preprocess` when phase-specific NIfTI volumes are already available.
+- **Extrapancreatic wording:** positive flags from the rule-filtered screening agent are phrased into the report's extrapancreatic section by the same on-premises drafting LLM (`diagnosis/extra_pancreatic_kimi_refiner.py`). The prompt restricts the model to restating flags already emitted by the screening agent without adding findings; if the LLM is unavailable or returns invalid output, the flags are joined deterministically. The post-drafting QC then re-checks this section against the structured record.
+- **LLM endpoints:** all LLM calls go to an OpenAI-compatible endpoint that you host (`LLM_BASE_URL`); no external cloud service is required.
+- **Language:** generated reports and many code comments are in Chinese, matching the clinical reporting setting.
+
+## Model Weights and Data Availability
+
+Model weights are **not distributed** in this repository. The nnU-Net v2 tumor/vessel models and the Qwen2.5-VL-7B LoRA adapter were trained on institutional patient data; they may be made available for non-commercial research by the corresponding authors, subject to institutional approval and a data-use agreement. TotalSegmentator and Qwen2.5-VL-7B-Instruct base weights are available from their original providers under their own licenses.
+
+Patient DICOM volumes, hospital clinical reports, and the institutional exemplar case bank are excluded to comply with IRB approvals and patient privacy regulations. A synthetic schema placeholder is provided at `pancast/rag/historical_cases_example.json`.
 
 ## Governance Checksums
 
-The four frozen 3D vascular geometry and clinical rule modules evaluated across all retrospective, external multi-center, and prospective cohorts can be verified against [`CHECKSUMS.sha256`](CHECKSUMS.sha256):
+The four frozen 3D vascular geometry and clinical rule modules can be verified against [`CHECKSUMS.sha256`](CHECKSUMS.sha256):
 
 ```bash
 sha256sum -c CHECKSUMS.sha256
 ```
-
-## Configuration & Usage
-
-```bash
-pip install -r requirements.txt
-cp configs/config.env.example configs/config.env
-# Edit configs/config.env to point to local model weights, on-premises LLM endpoint, and cohort directories
-set -a && source configs/config.env && set +a
-
-# End-to-end DICOM -> Segmentation -> Structured Report
-python -m pancast.run_dicom_seg_report \
-  --case-root ./data/DICOM/EXAMPLE_CASE_001 \
-  --base-dir ./data/derivatives \
-  --output-root ./data/derivatives/reports
-```
-
-## Privacy & Data Exclusion
-
-To comply with institutional IRB approvals and patient privacy regulations, patient DICOM volumes, hospital clinical reports, authentication credentials, and the institutional exemplar case bank are excluded from this repository. A synthetic schema placeholder is provided at `pancast/rag/historical_cases_example.json`.
 
 ## License & Citation
 

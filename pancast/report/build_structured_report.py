@@ -213,9 +213,8 @@ def build_structured_report(
     report["lesion"]["lesion_type"] = "胰腺占位" if lesion_features["present"] else "未见明确占位"
 
     # QC safety gate: an empty tumor mask must NOT be silently reported as a confident
-    # negative. Audited 2026-09-27: ~18% of production cases yield an empty tumor mask and
-    # tumV detection recall is only ~94% on labelled data (Task013_tumorV). When no tumor
-    # was segmented, flag the case for human review instead of asserting "未见明确占位".
+    # negative (tumor segmentation recall is imperfect). When no tumor was segmented, flag the
+    # case for human review instead of asserting "未见明确占位".
     if not lesion_features["present"]:
         tumor_files_present = bool(
             report["case_info"]["has_tumor_a"] or report["case_info"]["has_tumor_v"]

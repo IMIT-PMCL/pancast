@@ -14,17 +14,13 @@ Both support a thin-slab MIP across the surface normal (``slab_mm``), a tumor ov
 contour), an optional vessel-mask contour, and a per-point cross-section view used by the viewer's
 inset (``render_vessel_cross_section``).
 
-Performance notes (2026-11-02): the CT volume comes from ``_load_volume`` as a ~650 MB int16
-np.memmap. All sampling goes through ``_SubVolume`` which slices only the bounding box of the
-requested coordinates, so a render touches a few tens of MB instead of casting the whole volume to
-float32. The centerline, contact meta and PNG renders are cached in memory (lru) AND on disk under
-``<workspace>/cache/cpr/`` so the prewarm sbatch (``webapp.prewarm_viewer_cache``) can pre-build
-them and the web process just reads files.
+Performance notes: all sampling goes through _SubVolume, which slices only the bounding box of
+the requested coordinates. The centerline, contact meta and PNG renders are cached in memory (lru)
+and on disk under <workspace>/cache/cpr/ so renders can be pre-built (prewarm_vessel_cpr).
 
-This module is self-contained on purpose: the webapp process cannot import
-``report_pipeline`` (it is not on the webapp's PYTHONPATH), so the centerline / contact-angle
-geometry from ``report_pipeline/features/vessel_contact_angle.py`` is PORTED here rather than
-imported. Keep any future fixes to that geometry in sync between the two copies.
+This module is self-contained on purpose: the centerline / contact-angle geometry from
+pancast/features/vessel_contact_angle.py is mirrored here so the CPR renderer can run without the
+full reporting pipeline. Keep any future fixes to that geometry in sync between the two copies.
 
 Caching follows the exact convention used in ``viewer_utils.py``: lru_cache keyed on
 ``(path, path.stat().st_mtime_ns, ...)`` so edits to a mask/image on disk automatically bust the
@@ -47,15 +43,26 @@ import numpy as np
 from scipy import ndimage
 from scipy.ndimage import map_coordinates
 
-from webapp.viewer_utils import (
-    DEFAULT_WL,
-    DEFAULT_WW,
-    _load_volume,
-    _normalize_slice,
-    _png_bytes_from_gray,
-    _png_bytes_from_rgba,
-    _volume_cache_root,
-)
+try:  # package import (python -m) or flat import (scripts run from pancast/)
+    from .viewer_io import (  # type: ignore
+        DEFAULT_WL,
+        DEFAULT_WW,
+        _load_volume,
+        _normalize_slice,
+        _png_bytes_from_gray,
+        _png_bytes_from_rgba,
+        _volume_cache_root,
+    )
+except ImportError:
+    from visualization.viewer_io import (  # type: ignore
+        DEFAULT_WL,
+        DEFAULT_WW,
+        _load_volume,
+        _normalize_slice,
+        _png_bytes_from_gray,
+        _png_bytes_from_rgba,
+        _volume_cache_root,
+    )
 
 logger = logging.getLogger(__name__)
 
@@ -104,7 +111,7 @@ CUT_LINE_RGB = (250, 204, 21)
 
 
 # ---------------------------------------------------------------------------
-# Ported geometry (see report_pipeline/features/vessel_contact_angle.py)
+# Ported geometry (see pancast/features/vessel_contact_angle.py)
 # ---------------------------------------------------------------------------
 
 def _to_binary(mask_arr):
@@ -474,7 +481,7 @@ def _compute_angle_on_plane(vessel2d, tumor2d, min_area=10, plane_step_mm=0.5,
 def _extract_one_vessel_angle_centerline(tumor_mask, vessel_mask, spacing_xyz, min_distance_mm=None,
                                          radius_aware=False):
     """Ported contact-angle search along the (bbox-local) skeleton centerline. Same geometry as
-    report_pipeline; 2026-11-02: the masks are cropped to the tumor+vessel union bbox BEFORE the
+    reporting pipeline; the masks are cropped to the tumor+vessel union bbox BEFORE the
     connected-component / skeleton passes (they are ~650 MB np.memmaps on the full CT grid), and the
     result also carries the FULL-GRID index of the best point and of every scored point so callers
     no longer need a second skeletonization to locate them."""
@@ -585,7 +592,7 @@ def _extract_one_vessel_angle_centerline(tumor_mask, vessel_mask, spacing_xyz, m
 
 
 # ---------------------------------------------------------------------------
-# Disk cache helpers (shared by the web process and the prewarm sbatch)
+# Disk cache helpers (shared by interactive rendering and prewarm)
 # ---------------------------------------------------------------------------
 
 def _cpr_cache_dir(vessel_mask_path: Path) -> Path:
@@ -1713,7 +1720,7 @@ def get_vessel_cpr_meta(
 
 
 # ---------------------------------------------------------------------------
-# Prewarm (called from webapp.prewarm_viewer_cache in the on-finish sbatch)
+# Prewarm (optional batch pre-rendering of default CPR views)
 # ---------------------------------------------------------------------------
 
 def prewarm_vessel_cpr(image_path: str | Path, vessel_mask_path: str | Path, tumor_mask_path: str | Path | None,
