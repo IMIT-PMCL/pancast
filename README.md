@@ -52,13 +52,15 @@ python qc/run_qc.py --output_dir ../data/derivatives/reports --qc_dir ../data/de
 
 ### Verification outputs and alert tiers
 
-`qc/run_qc.py` writes `qc_results.jsonl` and `qc_summary.csv`. Each flag carries a severity (`minor` / `major` / `critical`), an evidence level, and a suspected error source. The case-level `qc_status` groups alerts by highest severity:
+`qc/run_qc.py` writes `qc_results.jsonl` and `qc_summary.csv`. Each flag carries a severity (`minor` / `major` / `critical`), an evidence level, and a suspected error source. The mutually exclusive alert tiers reported in the manuscript are defined by each case's highest flag severity (`overall_severity`):
 
-| `qc_status` | Alert tier |
+| `overall_severity` | Alert tier |
 |---|---|
-| `review_required` (critical flag or manual-review action) | Tier 1 — mandatory review before sign-off |
-| `warning` | Tier 2 — inline highlight |
-| `note` / `pass` | Tier 3 — passive advisory / clean pass |
+| `critical` | Tier 1 — mandatory review alert, resolved before sign-off |
+| `major` | Tier 2 — inline highlight next to the editable structured fields |
+| `minor` / `pass` | Tier 3 — passive advisory / clean pass |
+
+The `qc_status` and `recommended_action` fields are internal routing labels: `review_required` / `manual_review` is assigned to both `major` and `critical` findings (clinician attention at the field level) and should not be read as the Tier 1 rate.
 
 The verification-module ablations can be run with the same script: `--skip_upstream` (clinical rules only), `--upstream_only` (quality/upstream checks only), and the default (both). `--enable_llm` adds an optional LLM semantic check that is off by default.
 
